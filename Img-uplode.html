@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Photo Sharing Site</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#0f172a;color:white;text-align:center;font-family:Arial;padding:20px}
+button{padding:10px 15px;border:none;border-radius:5px;background:#22c55e;margin:10px}
+img{max-width:90%;border-radius:10px;margin-top:15px}
+a{color:#22c55e;word-break:break-all}
+</style>
+</head>
+<body>
+
+<h2>📸 Upload Photo & Get Link</h2>
+<input type="file" id="file" accept="image/*">
+<br>
+<button onclick="upload()">Upload</button>
+
+<img id="img">
+<p id="link"></p>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getStorage, ref, uploadBytes, getDownloadURL }
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+
+const app = initializeApp(firebaseConfig);
+const storage = getStorage(app);
+
+const file = document.getElementById("file");
+const img = document.getElementById("img");
+const link = document.getElementById("link");
+
+file.onchange = () => img.src = URL.createObjectURL(file.files[0]);
+
+window.upload = async () => {
+  if(!file.files[0]) return alert("Select photo");
+  const imageRef = ref(storage, "images/"+Date.now());
+  await uploadBytes(imageRef, file.files[0]);
+  const url = await getDownloadURL(imageRef);
+  link.innerHTML = `🔗 <a href="${url}" target="_blank">${url}</a>`;
+}
+</script>
+
+</body>
+</html>
